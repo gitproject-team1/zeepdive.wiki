@@ -2,7 +2,8 @@
 
 ## 기능 설명
 
-### 메인 페이지 (라우팅: /)
+### 메인 페이지
+###### 라우팅: /
 <img src="https://user-images.githubusercontent.com/35508595/209062318-7a20e60c-ec14-484b-8af7-48b75bf572d3.png" width="70%" height="70%"/>
 
 - 사이트에 접속하면 처음으로 볼 수 있는 메인 페이지 입니다. 4가지 카테고리를 정해두고 각각의 container를 `renderMainItems` 함수를 활용하여 렌더링 해주었습니다. 
@@ -39,8 +40,8 @@
 ```
 위와 같이 배열들을 만들어 둔뒤, 각 index에 맞는 링크와 상품 정보들, 문구들을 간편하게 넣어주었습니다.
 
-### 카테고리 페이지 (라우팅: #/furniture/:category)
-
+### 카테고리 페이지
+###### 라우팅: #/furniture/:category
 <img src="https://user-images.githubusercontent.com/35508595/209063478-fb024502-777c-4992-a0da-3117878eed82.png" width="70%" height="70%"/>
 
 - 메인페이지에서 `전체 상품 보기` 버튼이나, 상단 `nav 드롭다운` 에서 진입할수 있는 각 카테고리 페이지입니다.
@@ -77,20 +78,21 @@ if (sort === "low-price") {
 ```
 - 이때 넘겨준 `option` value값으로 위와 같은 sort 로직을 수행하여 정렬을 한후, 다시 렌더링 해주었습니다.
 
-#### 검색 기능 (라우팅: #/furniture/all/:searchKeyword)
-
+#### 검색 기능 
+###### 라우팅: #/furniture/all/:searchKeyword
 <img src="https://user-images.githubusercontent.com/35508595/208891380-445a65a3-8982-4ce0-9dee-400ca0b8a245.gif" width="70%" height="70%"/>
 
 - header의 `input`창에 검색어를 입력하면, 해당 검색어를 `uri`로 보낸후, render를 할때 해당 값을 라우터에서 추출하여 `renderCategoryPages`에 넘겨주었습니다.
 - **이때 문제는 한글 검색어는 `uri`에서 제대로 동작하지 않는다는 것 입니다. 따라서 한글 검색어는 `searchKeyword = decodeURIComponent(searchKeyword)` 를 통하여 별도의 decode과정이 필요하였습니다.**
 
-### 상품 상세정보 페이지 (라우팅: #/detail/:detailId)
-
+### 상품 상세정보 페이지
+###### 라우팅: #/detail/:detailId
 <img src="https://user-images.githubusercontent.com/35508595/208892536-76c7f49c-1d1f-4961-9e35-4eadd35f19a6.gif" width="70%" height="70%"/>
 
 - 특정 상품을 클릭했을때, 진입하게 되는 상품 상세정보 페이지 입니다. 
 - `renderDetailPages` 함수로 렌더링 되게 됩니다.
 - 라우터에서 제품 id를 `uri`로부터 추출해 넘겨주고, 앞서 사용한 `getItem` 함수를 이용하여 상품정보를 렌더링해주었습니다.
+- 장바구니 담기를 누르면 장바구니에 해당 상품이 담기게 됩니다.
 
 ![image](https://user-images.githubusercontent.com/35508595/209067206-785e148b-6602-4f44-b4ba-d5f7e6088bef.png)
 
@@ -116,10 +118,54 @@ if (sort === "low-price") {
 - 만약 상품이 품절된 상태면(상품의 `isSoldOut` 속성이 `true`) 구매버튼과 장바구니 담기 버튼을 비활성화하고, 품절되었습니다 버튼을 렌더, 회색표시와함께 클릭이 불가능하게 만들어 두었습니다.
 
 ### 상품 구매 페이지
+###### 라우팅: #/purchase/:detailId
 
+- 상품 상세정보 페이지에서 상품 구매를 누르면 진입할 수 있는 상품 구매 페이지입니다.
+- `renderPurchasePages`함수를 활용하여 렌더링 하였습니다.
+- 처음에는 단일 상품만 구매, 렌더링하게 구현하였으나, 장바구니 기능을 새로 만들게 되면서 한번에 여러개의 구매에도 대응해야했습니다.
+- 따라서 `renderPurchasePages`에 파라미터로 `items`이라는 배열을 넘겨, 장바구니에 있는 모든 상품, 또는 단일상품구매시 해당 배열에 모든 item의 id를 담아주었습니다.
+```javascript
+let detailItems = [];
+for (const item of items) {
+  detailItems.push(getDetailItem(item));
+}
+detailItems = await Promise.all(detailItems);
+```
+- 여러 item을 for문 안에서 한번씩 `await`를 돌리지않고, `Promise.all`을 활용하여 한번에 비동기 처리를 해주어서 여러개의 item들을 detailItems에 담았습니다.
 
-- 주문시 우편번호 찾기
-<img src="https://user-images.githubusercontent.com/35508595/208892474-035ffc7c-79bf-4894-a076-c23bf7874bce.gif" width="70%" height="70%"/>
+```javascript
+const cartDetailItems = document.querySelector(".product-detail");
+for (const item of detailItems) {
+  const productTag = document.createElement("div");
+  productTag.classList.add("product-tag");
+  const productContainer = document.createElement("div");
+  productContainer.classList.add("product-container");
+  productContainer.innerHTML = /* html */ `
+      <img
+        src=${item.thumbnail}
+        width="100px"
+        height="100px"
+        alt="썸네일"
+      />
+      <div class="product-description">
+        <div class="product-title">${item.title}</div>
+        <div class="product-option">기본/1개</div>
+        <div class="product-price">${item.price.toLocaleString()}원</div>
+      </div>
+    `;
+  cartDetailItems.append(productTag, productContainer);
+}
+```
+- 그렇게 얻은 `detailItems`로 여러개의 상품을 렌더링 해주었습니다. 
 
-- 상품 결제
+#### 상품 결제
 <img src="https://user-images.githubusercontent.com/35508595/208890904-0a3d4ba9-95fc-449e-8ee9-e8046f3eb97f.gif" width="70%" height="70%"/>
+
+- 구매 페이지의 하단에 있는 상품 결제 기능입니다. 
+- `Swiper.js` 라이브러리를 활용하여 스와이퍼 슬라이드로 구현을 하였습니다.
+- 
+
+
+- 예외처리
+- 방어코드
+- swiper 삽질
