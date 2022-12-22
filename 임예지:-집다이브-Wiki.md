@@ -33,13 +33,13 @@ email, password 작성 후 전송하면 로그인이 완료됩니다.
 
 비밀번호를 8자리 이상 쓰지 않았거나, 기존 비밀번호를 잘못 입력했을 경우, 위와 같은 알림창이 뜨며 비밀번호 수정에 실패합니다.
 
-1. 장바구니
+4. 장바구니
     
-    ![장바구니.gif](https://s3-us-west-2.amazonaws.com/secure.notion-static.com/1b4d5ce0-adfd-483d-b722-581532f60aff/%EC%9E%A5%EB%B0%94%EA%B5%AC%EB%8B%88.gif)
+![image](https://user-images.githubusercontent.com/106291546/209120432-c1dfd6a2-b037-486d-8d33-9c722b766ca8.png)
+
     
 
 localstorage에 key값을 ‘cartId-회원별이메일’로 하고, value 값에 ‘상품의 id 값’을 배열로 저장해두어 회원별로 다른 장바구니 상품을 등록할 수 있도록 만들었으며, 장바구니 상품 삭제 기능을 구현했습니다. 
-
-![Untitled](https://s3-us-west-2.amazonaws.com/secure.notion-static.com/b08a0395-367e-45db-bc31-d5c7d63448d9/Untitled.png)
+![image](https://user-images.githubusercontent.com/106291546/209120465-2f1aa7b6-2840-449c-adde-52a95a61a89f.png)
 
 장바구니에 담긴 상품이 없을 경우, 주문하기 버튼의 클릭 이벤트가 비활성화되도록 만들었습니다.
