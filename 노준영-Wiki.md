@@ -3,7 +3,8 @@
 ## 기능 설명
 
 ### 메인 페이지
-###### 라우팅: /
+**라우팅: /**
+
 <img src="https://user-images.githubusercontent.com/35508595/209062318-7a20e60c-ec14-484b-8af7-48b75bf572d3.png" width="70%" height="70%"/>
 
 - 사이트에 접속하면 처음으로 볼 수 있는 메인 페이지 입니다. 4가지 카테고리를 정해두고 각각의 container를 `renderMainItems` 함수를 활용하여 렌더링 해주었습니다. 
@@ -41,7 +42,8 @@
 위와 같이 배열들을 만들어 둔뒤, 각 index에 맞는 링크와 상품 정보들, 문구들을 간편하게 넣어주었습니다.
 
 ### 카테고리 페이지
-###### 라우팅: #/furniture/:category
+**라우팅: #/furniture/:category**
+
 <img src="https://user-images.githubusercontent.com/35508595/209063478-fb024502-777c-4992-a0da-3117878eed82.png" width="70%" height="70%"/>
 
 - 메인페이지에서 `전체 상품 보기` 버튼이나, 상단 `nav 드롭다운` 에서 진입할수 있는 각 카테고리 페이지입니다.
@@ -79,14 +81,16 @@ if (sort === "low-price") {
 - 이때 넘겨준 `option` value값으로 위와 같은 sort 로직을 수행하여 정렬을 한후, 다시 렌더링 해주었습니다.
 
 #### 검색 기능 
-###### 라우팅: #/furniture/all/:searchKeyword
+**라우팅: #/furniture/all/:searchKeyword**
+
 <img src="https://user-images.githubusercontent.com/35508595/208891380-445a65a3-8982-4ce0-9dee-400ca0b8a245.gif" width="70%" height="70%"/>
 
 - header의 `input`창에 검색어를 입력하면, 해당 검색어를 `uri`로 보낸후, render를 할때 해당 값을 라우터에서 추출하여 `renderCategoryPages`에 넘겨주었습니다.
 - **이때 문제는 한글 검색어는 `uri`에서 제대로 동작하지 않는다는 것 입니다. 따라서 한글 검색어는 `searchKeyword = decodeURIComponent(searchKeyword)` 를 통하여 별도의 decode과정이 필요하였습니다.**
 
 ### 상품 상세정보 페이지
-###### 라우팅: #/detail/:detailId
+**라우팅: #/detail/:detailId**
+
 <img src="https://user-images.githubusercontent.com/35508595/208892536-76c7f49c-1d1f-4961-9e35-4eadd35f19a6.gif" width="70%" height="70%"/>
 
 - 특정 상품을 클릭했을때, 진입하게 되는 상품 상세정보 페이지 입니다. 
@@ -118,7 +122,7 @@ if (sort === "low-price") {
 - 만약 상품이 품절된 상태면(상품의 `isSoldOut` 속성이 `true`) 구매버튼과 장바구니 담기 버튼을 비활성화하고, 품절되었습니다 버튼을 렌더, 회색표시와함께 클릭이 불가능하게 만들어 두었습니다.
 
 ### 상품 구매 페이지
-###### 라우팅: #/purchase/:detailId
+**라우팅: #/purchase/:detailId**
 
 - 상품 상세정보 페이지에서 상품 구매를 누르면 진입할 수 있는 상품 구매 페이지입니다.
 - `renderPurchasePages`함수를 활용하여 렌더링 하였습니다.
@@ -163,9 +167,116 @@ for (const item of detailItems) {
 
 - 구매 페이지의 하단에 있는 상품 결제 기능입니다. 
 - `Swiper.js` 라이브러리를 활용하여 스와이퍼 슬라이드로 구현을 하였습니다.
-- 
+- 선택가능한(연결된) 계좌는 색깔을 입히고, 존재하지 않는 계좌는 흑백처리를 해주어 사용자 경험을 향상시켰습니다.
+- 마찬가지로 상단에 `가능, 불가능` 표시와 결제 버튼까지 막아주는 처리를 해주어 발생할 수 있는 api오류(없는 계좌로 결제)를 미연에 방지하였습니다.
+```javascript
+on: {
+      slideChange: function () {
+        const currentPayment = document.querySelector(".payment-selected");
+        const available = availableIndex.includes(this.realIndex)
+          ? "가능"
+          : "불가능";
+        currentPayment.textContent = `선택된 계좌: ${
+          bankMatch[this.realIndex]
+        } (${available})`;
+        if (available === "가능") {
+          purchaseBtn.style.filter = "grayscale(0%)";
+          purchaseBtn.style.pointerEvents = "auto";
+        } else {
+          purchaseBtn.style.filter = "grayscale(100%)";
+          purchaseBtn.style.pointerEvents = "none";
+        }
+      },
+    },
+```
+- 슬라이드가 넘어갈때 `Swiper`의 `on slideChange`를 활용하여 현재 index값과 available한 계좌를 비교하며 버튼을 넘어갈때마다 지속적으로 업데이트해주었습니다.
+- 그러나 문제는, `on slideChange`는 슬라이드가 넘어가야만 작동을 한다는 것이었습니다. 즉, 슬라이드가 활성화되지 않은, 첫번째 index의 경우(저같은 경우 케이뱅크로 설정해두었습니다) 에는 별도의 처리가 필요했습니다.
+```javascript
+// 첫번째 카드 가능한지 아닌지 -> swiper에서는 onslide에서만 감지하므로..
+  let availableFirst = "불가능";
+  availableAccounts.forEach((account) => {
+    if (account.bankName === "케이뱅크") availableFirst = "가능";
+  });
+```
+- 따라서 위와 같이 첫번째 카드의 유무를 판단하는 코드를 추가하여 사용하였습니다.
+
+
+```javascript
+// 구매버튼 로직
+purchaseBtn.addEventListener("click", async () => {
+  // 지금 현재 어떤 계좌에서 눌렀는지 확인해야함.
+  // 또한 여러개 구매도 대응해야함.
+  const currAccount = document.querySelector(
+    ".account-swiper .swiper-slide-active"
+  );
+  const curBankName = bankMatch[currAccount.getAttribute("aria-label")[0] - 1];
+  let bankId = "";
+  let curAccountBal = 0;
+  for (const account of availableAccounts) {
+    if (account.bankName === curBankName) {
+      bankId = account.id;
+      curAccountBal = account.balance;
+      break;
+    }
+  }
+  // 여러개 구매를 위해 promise.all사용
+  // promise.all이 잘 안먹는다... 왜 이럴까 ㅜㅜ....
+  // 자 여기서. 구매를 할때 계좌잔액이 더 남아있는지 확인해야함.
+  if (curAccountBal >= totalPrice) {
+    for (const item of detailItems) {
+      await purchaseItems(bankId, item.id);
+      await editItemStatus(item.id, true);
+    }
+    if (location.hash === "#/purchase/cart") {
+      const email = await authLogin();
+      localStorage.removeItem(`cartId-${email}`);
+    }
+    localStorage.setItem("purchase", "true");
+    alertModal(`거래가 정상적으로 이루어졌습니다.`);
+  } else {
+    localStorage.setItem("purchase", "false");
+    alertModal("계좌에 잔액이 부족합니다.");
+  }
+});
+```
+- 제품 구매버튼을 눌렀을때의 로직입니다.
+- 현재 어떤계좌를 고른 상태에서 구매버튼이 트리거 되었는지 알기위해 `swiper-slide-active` 클래스를 찾아주어 `aria-label`이라는 속성을 꺼내어 사용하였습니다.
+- 현재 계좌의 잔액보다 결제금액이 더 높은 상태에서 api를 호출하면 에러가 발생되는것이 명확하기 때문에 이런경우엔 api 호출 이전의 방어코드를 추가하였습니다.
+- 이때는 api 호출을 하지않고 사용자에게 잔액이 부족하다는 `modal`을 띄워주는것으로 대체를 하였습니다.
+- 현재 api의 구조상 여러개의 item을 한번에 구매하는 법은 없었습니다. 따라서 각 item을 매번 `purchaseItems`를 사용하여 구매를하고 `editItemStatus`를 사용하여 품절 처리를 해주었습니다.
+- **이때, 당연하게 Promise.all을 활용하여 `await`을 한번에 시켜보았으나 서버에서 응답은 `true`가 반환되지만, 막상 계좌에서 빠져나간 돈을 확인해보면 여러개가 누락이 되어있는경우가 있었습니다 ex) 3개를 Promise.all로 구매를 했을때, 3번의 `true`가 응답되지만 실제로 결제된것은 3개중 1개만 결제됨.**
+- 원인을 찾지못해 우선 각 for문에서 매번 await처리를 해주는 코드로 변경을 해둔 상태입니다. 
+
+### 구매내역 페이지
+**라우팅: #/receipt**
+
+<img src="https://user-images.githubusercontent.com/35508595/208896518-534307b5-a488-42b6-8d0a-71b74ec532ca.gif" width="70%" height="70%"/>
+
+- 헤더의 `구매내역` 버튼을 통해 진입할수있는 구매내역 페이지입니다.
+- `renderReceiptPage` 함수를 사용하여 렌더링 해주었습니다.
+- `getAllPurchase`함수로 api호출을 하여, 해당 사용자의 전체 거래내역을 불러왔습니다.
+- 구매확정과 구매취소의 두가지 액션을 각 상품에 취할수있으며, 구매취소를 누를시, 결제금액이 해당 계좌로 환불되게 됩니다. 또한, 구매취소가 되게 된다면 품절됐던 상품이 다시 판매가능으로 변경이 됩니다.
+- 두개의 액션을 초록색과 빨강색으로 상반되게 구성하였습니다. 마찬가지로, 구매확정이나 구매취소가 되면 해당 구매내역은 거래완료로 업데이트 되게 됩니다.
+
+```javascript
+confirmPurchaseBtn.addEventListener("click", async () => {
+  await confirmPurchase(receipt.detailId);
+  localStorage.setItem("receipt", "true");
+});
+cancelPurchaseBtn.addEventListener("click", async () => {
+  await cancelPurchase(receipt.detailId);
+  await editItemStatus(receipt.product.productId, false);
+  localStorage.setItem("receipt", "true");
+});
+```
+
+- 두개의 버튼은 다음과같이 직접 버튼에 이벤트리스너를 달아주었습니다.
+- 사실 원래의 계획은 이벤트 위임과 `event.target` , `closest`와 같은 특성을 활용하여 이벤트리스너의 양을 줄이려고 했으나 마지막에 급하게 개발한 기능이다 보니 원래 익숙했던 방법으로 개발을 해 아쉬움이 남는 기능입니다.
+
+ 
 
 
 - 예외처리
 - 방어코드
 - swiper 삽질
+- 배송비
