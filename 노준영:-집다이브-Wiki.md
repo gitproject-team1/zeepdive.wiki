@@ -281,6 +281,7 @@ cancelPurchaseBtn.addEventListener("click", async () => {
 (기획 단계에서부터, 저희팀은 관리자쪽이 아닌 사용자 쪽에 중심을 맞추자고 정하였고, 따라서 관리자 페이지에는 필수적인 기능들만 구현해두었습니다.)
 
 <img src="https://user-images.githubusercontent.com/35508595/208891943-424ea8a3-5ebc-45a6-9df0-9c9011f93d2a.png" width="70%" height="70%"/>
+
 - `renderAdminItems`를 이용하여 렌더링 하였습니다.
 - 4개의 text input창과 2개의 file `base64`변환 input을 활용하여 제품추가를 받았습니다.
 - 하단에는 쇼핑몰에 입점한 모든 제품을 렌더링하고, 각 제품들을 삭제만 할 수 있게 구성하였습니다.
